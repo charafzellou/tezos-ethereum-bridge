@@ -119,21 +119,4 @@ contract LPVault {
         // Emit the Transfer event
         require(IERC20(token).transfer(msg.sender, amount), "Transfer failed");
     }
-
-    function claimRewards() public {
-        // Check if the user has an active stake
-        require(
-            block.timestamp >=
-                stakes[msg.sender].timestamp + stakes[msg.sender].duration,
-            "Stake is still active"
-        );
-        // Calculate the rewards based on the staked amount
-        uint256 amount = stakes[msg.sender].amount;
-        // Transfer the rewards to the user
-        stakes[msg.sender].amount = 0;
-        // Update the total staked amount
-        totalStaked -= amount;
-        // Emit the Transfer event
-        require(IERC20(token).transfer(msg.sender, amount), "Transfer failed");
-    }
 }
