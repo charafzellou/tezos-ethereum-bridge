@@ -11,7 +11,7 @@ export default buildModule("LPVault", (m) => {
     } else {
         // Get the ESGI token address and the admin address from the environment
         const adminAddress = process.env.ETH_PUBLIC_KEY;
-        const esgiToken = m.contractAt("ESGIToken", process.env.ESGI_TOKEN_ADDRESS);
+        const esgiToken = m.contractAt("GLDToken", process.env.ESGI_TOKEN_ADDRESS);
 
         // Deploy LPVault with the token address
         const lpVault = m.contract("LPVault", [adminAddress, esgiToken]);
