@@ -42,10 +42,10 @@ build-api:
 	cd $(API_DIR) && $(NPM) run build
 
 build-eth:
-	cd $(ETH_CONTRACTS_DIR) && $(NPM) run build
+	cd $(ETH_CONTRACTS_DIR) && $(NPM) run compile
 
 build-tez:
-	cd $(TEZ_CONTRACTS_DIR) && $(LIGO) ./src/lp_contract.mligo -o ./build/lp_contract.tz
+	cd $(TEZ_CONTRACTS_DIR) && mkdir -p build && $(LIGO) ./src/FA2.mligo -o ./build/FA2.tz
 
 # Development targets
 dev-api:

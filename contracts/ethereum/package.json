@@ -10,7 +10,8 @@
     "compile": "hardhat compile",
     "test": "REPORT_GAS=true hardhat test",
     "node": "hardhat node",
-    "deploy": "hardhat ignition deploy ./ignition/modules/*.ts"
+    "deploy:token": "hardhat ignition deploy ./ignition/modules/ERC20.ts",
+    "deploy:vault": "hardhat ignition deploy ./ignition/modules/LPVault.ts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",

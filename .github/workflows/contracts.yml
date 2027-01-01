@@ -1,0 +1,38 @@
+name: Contracts
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ethereum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: contracts/ethereum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: contracts/ethereum/.nvmrc
+          cache: npm
+          cache-dependency-path: contracts/ethereum/package-lock.json
+      - run: npm ci
+      - run: npm run compile
+      - run: npx hardhat test
+      - run: npm run deploy:token
+
+  tezos-token:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the FA2 token
+        run: >
+          docker run --rm -v "$PWD/contracts/tezos:/work" -w /work
+          ligolang/ligo:1.10.0 compile contract src/FA2.mligo --skip-analytics

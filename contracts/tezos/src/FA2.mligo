@@ -319,7 +319,8 @@ type parameter =
   | Balance_of of balance_of
   | Update_operators of update_operators
 
-let main ((p, s) : (parameter * storage)) =
+[@entry]
+let main (p : parameter) (s : storage) : operation list * storage =
   match p with
     Transfer p -> transfer p s
   | Balance_of p -> balance_of p s
