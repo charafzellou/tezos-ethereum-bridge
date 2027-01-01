@@ -17,6 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compile
-        run: $LIGO compile contract src/LPVault.mligo
+        run: $LIGO compile contract src/LPVault.mligo --skip-analytics
       - name: Test
-        run: $LIGO run test test/lp_vault.test.mligo
+        run: $LIGO run test test/lp_vault.test.mligo --skip-analytics
