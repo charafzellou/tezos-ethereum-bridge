@@ -35,4 +35,4 @@ jobs:
       - name: Compile the FA2 token
         run: >
           docker run --rm -v "$PWD/contracts/tezos:/work" -w /work
-          ligolang/ligo:1.10.0 compile contract src/FA2.mligo
+          ligolang/ligo:1.10.0 compile contract src/FA2.mligo --skip-analytics
