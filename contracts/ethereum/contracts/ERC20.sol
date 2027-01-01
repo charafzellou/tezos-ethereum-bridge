@@ -4,12 +4,16 @@ pragma solidity ^0.8.28;
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract GLDToken is ERC20 {
+    address public immutable admin;
+
     constructor(uint256 initialSupply) ERC20("Gold", "GLD") {
+        admin = msg.sender;
         // Mint the initial supply
         _mint(msg.sender, initialSupply);
     }
 
     function mint(uint256 amount) public {
+        require(msg.sender == admin, "Only admin");
         // Mint new tokens and assign them to the sender
         _mint(msg.sender, amount);
     }

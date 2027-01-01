@@ -65,6 +65,7 @@ contract LPVault {
     }
 
     function bridgeTransfer(address user, uint256 amount) public {
+        require(msg.sender == admin, "Only admin");
         // Check if the amount is greater than 0
         require(
             IERC20(token).transferFrom(msg.sender, address(this), amount),
