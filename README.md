@@ -1,153 +1,88 @@
-# Tezos/Ethereum Bridge & Liquidity Pool
-A liquidity pool based bridge system for token transfers between Ethereum and Tezos blockchains, with staking rewards.
+# Tezos-Ethereum bridge
 
-## Learning Objectives:
+An unfinished, unaudited prototype of a liquidity pool based token bridge between Tezos and Ethereum, with a Solidity vault, LIGO (CameLIGO) contracts and a TypeScript Express API.
 
-1. Understand cross-chain bridging and liquidity mechanisms.
-2. Implement and deploy smart contracts on Ethereum and Tezos.
-3. Develop an off-chain relayer system for blockchain synchronization.
-4. Ensure security and reliability of asset transfers.
-5. Implement staking rewards mechanism.
+## Status
 
-The project must include:
+This is an unaudited prototype with no relayer, so it is not a working bridge: nothing moves anything between the two chains. Do not deploy it with real funds.
 
-1. **Ethereum Smart Contracts:** An ERC-20 LP Vault contract managing token liquidity, transfer operations, and staking rewards.
-2. **Tezos Smart Contracts:** An FA2 LP contract managing equivalent token liquidity and staking rewards on Tezos.
-3. **Off-chain Relayer:** A Node.js/Python/Go program coordinating cross-chain liquidity operations.
+## What is implemented
 
-## Bridge Process:
+| Part | File | State |
+|---|---|---|
+| Ethereum vault | `contracts/ethereum/contracts/LPVault.sol` | Provide and remove liquidity, admin-only `bridgeTransfer`, stake and unstake |
+| Test token | `contracts/ethereum/contracts/ERC20.sol` | `GLDToken` ("Gold", "GLD"); only the deployer can mint |
+| FA2 token | `contracts/tezos/src/FA2.mligo` | Single asset: `transfer`, `balance_of`, `update_operators`; no mint. Transfers carry no `token_id`, so it does not match TZIP-12 exactly |
+| Tezos vault | `contracts/tezos/src/LPVault.mligo` | `provide_liquidity`, `remove_liquidity`, `bridge_transfer` (admin only), `stake`, `unstake` |
+| API | `api/src/server.ts` | Route names only; every route returns HTTP 501 |
+| Relayer | none | Not written |
 
-User     | Ethereum                | Off-chain Relayer        | Tezos
--------- | ----------------------- | ------------------------ | --------
-         | -- ERC-20 Deposit -->   |                          |
-         |                         | -- LP Event -->          |
-         |                         |                          | -- FA2 Transfer -->
-         |                         | <-- Transfer Event --    |
-         |     <-- Confirmation -- |                          |
-         | -- FA2 Request -->      |                          |
-         |                         | -- Request Event -->     |
-         |  <-- ERC-20 Transfer -- |                          |
+### How the vaults behave
 
-The Bridge Liquidity Pool process between Ethereum and Tezos will be as follows:
-- Deposit on Ethereum:
-    - User deposits ERC-20 tokens to the LP Vault.
-    - Optional: Lock tokens for staking rewards.
-- Event emission:
-    - LP Vault emits a liquidity/staking event.
-- Off-chain Relayer detects the event:
-    - Relayer coordinates with Tezos LP.
-- Transfer/Stake on Tezos:
-    - FA2 LP transfers equivalent tokens or stakes them.
-- Withdrawal request on Tezos:
-    - User requests withdrawal from FA2 LP.
-- Event emission on Tezos:
-    - LP emits a withdrawal event.
-- Off-chain Relayer detects the event:
-    - Relayer initiates Ethereum LP transfer.
-- Transfer on Ethereum:
-    - LP Vault transfers tokens to user.
+- One share is one token.
+- Staking moves shares out of the pool for the chosen duration. `unstake` pays the tokens back once the duration has passed. The caller chooses the duration, which can be zero, and one stake per address can be active.
+- No rewards are calculated or paid.
+- `bridgeTransfer` pulls tokens from the admin and credits pool shares to another address on the same chain. The Ethereum vault emits a `Transfer` event that nothing listens to. The Tezos vault emits no events.
+- The Tezos vault calls the `%transfer` entry point of `FA2.mligo`. Providers (and the admin, for `bridge_transfer`) must first add the vault as an operator.
 
-## API Endpoints and Functions:
+## API routes
 
-1. **Ethereum LP Vault API:**
-   - `/eth/provideLiquidity/{address}/{amount}` (POST): Add liquidity
-   - `/eth/removeLiquidity/{address}/{amount}` (POST): Remove liquidity
-   - `/eth/bridgeTransfer/{address}/{amount}` (POST): Bridge transfer
-   - Optional:
-        - `/eth/stake/{address}/{amount}/{duration}` (POST): Stake tokens
-        - `/eth/unstake/{address}/{amount}` (POST): Unstake tokens
-        - `/eth/claimRewards/{address}` (POST): Claim staking rewards
-   
-2. **Tezos LP API:**
-   - `/tezos/provideLiquidity/{address}/{amount}` (POST): Add liquidity
-   - `/tezos/removeLiquidity/{address}/{amount}` (POST): Remove liquidity
-   - `/tezos/bridgeTransfer/{address}/{amount}` (POST): Bridge transfer
-   - Optional:
-        - `/tezos/stake/{address}/{amount}/{duration}` (POST): Stake tokens
-        - `/tezos/unstake/{address}/{amount}` (POST): Unstake tokens
-        - `/tezos/claimRewards/{address}` (POST): Claim staking rewards
+All are `POST`, unauthenticated, exist under both `/eth` and `/tezos`, and return HTTP 501 `{"error": "Not implemented"}`.
 
-## Technical Specifications:
+- `/provideLiquidity/:address/:amount`
+- `/removeLiquidity/:address/:amount`
+- `/bridgeTransfer/:address/:amount`
+- `/stake/:address/:amount/:duration`
+- `/unstake/:address/:amount`
+- `/claimRewards/:address`
 
-Ethereum LP Vault (Solidity):
-- Global Variables:
-    - `mapping(address => uint256) public lpShares` : LP token shares
-    - `mapping(address => Stake) public stakes` : Staking information
-    - `uint256 public totalLiquidity` : Total pool liquidity
-    - `uint256 public totalStaked` : Total staked tokens
-    - `event LiquidityProvided(address indexed provider, uint256 amount)`
-    - `event Transfer(address indexed user, uint256 amount)`
-    - `event Staked(address indexed user, uint256 amount, uint256 duration)`
-- Functions:
-    - `provideLiquidity(uint256 amount)`: Add to LP
-    - `removeLiquidity(uint256 shares)`: Remove from LP
-    - `bridgeTransfer(address user, uint256 amount)`: Process bridge transfer
-    - `stake(uint256 amount, uint256 duration)`: Stake tokens
-    - `unstake(uint256 amount)`: Unstake tokens
-    - `claimRewards()`: Claim staking rewards
+## Build and test
 
-Tezos LP Contract (Archetype or LIGO):
-- Global Variables:
-    - `lp_shares : big_map(address, nat)` : LP token shares
-    - `stakes : big_map(address, stake_info)` : Staking information
-    - `total_liquidity : nat` : Total pool liquidity
-    - `total_staked : nat` : Total staked tokens
-    - `event LiquidityProvided(address indexed provider, nat amount)`
-    - `event Transfer(address indexed user, nat amount)`
-    - `event Staked(address indexed user, nat amount, nat duration)`
-- Functions:
-    - `provide_liquidity(nat amount)`: Add to LP
-    - `remove_liquidity(nat shares)`: Remove from LP
-    - `bridge_transfer(address user, nat amount)`: Process bridge transfer
-    - `stake(nat amount, nat duration)`: Stake tokens
-    - `unstake(nat amount)`: Unstake tokens
-    - `claim_rewards()`: Claim staking rewards
+Node.js 22.11.0 (`.nvmrc`). The Tezos targets also need [LIGO](https://ligolang.org) 1.10.0.
 
-Off-chain Relayer (Node.js/Python/Go):
-- Functions:
-    - `monitorEthereumLP()`:
-        - Track Ethereum LP events
-        - Subscribe to LP Vault contract events using Web3.js
-        - Monitor `LiquidityProvided`, `Transfer`, and `Staked` events
-        - Queue detected events for processing
-        - Log event details including block number and timestamp
-        
-    - `monitorTezosLP()`:
-        - Track Tezos LP events
-        - Connect to Tezos node using Taquito
-        - Watch for FA2 LP contract operations
-        - Filter relevant operations (`provide_liquidity`, `transfer`, `stake`)
-        - Queue operations for cross-chain processing
-        - Verify operation status and confirmations
-        - Store operation history
-        
-    - `processTransfer(chain, user, amount)`:
-        - Handle cross-chain transfers
-        - Verify source chain balance and liquidity
-        - Check destination chain capacity
-        - Calculate transfer fees and rewards
-        - Generate transfer signature
-        - Submit transfer transaction
-        - Monitor transaction confirmation
-        - Update balances on both chains
-        - Emit transfer completion event
-        
-    - `validateLiquidity(chain)`:
-        - Verify LP status
-        - Check total liquidity available
-        - Verify staking pool balance
-        - Calculate utilized vs available liquidity
-        - Monitor liquidity thresholds
-        
-    - `calculateRewards(chain, user)`:
-        - Calculate staking rewards
-        - Get user stake duration and amount
-        - Apply base APY rate
+```bash
+make install
+make build        # API, Solidity contracts and the FA2 token (needs ligo)
+```
 
-## Technical Stack:
+Ethereum, from `contracts/ethereum`:
 
-- Solidity for Ethereum
-- Web3.js / Ethers.js for Ethereum integration
-- Archetype or LIGO for Tezos
-- Taquito for Tezos integration
-- Node.js/Python/Rust/Go for the Off-chain Relayer
+```bash
+npm run compile
+npx hardhat test          # in-memory Hardhat network
+npm run deploy:token      # in-memory network unless you pass --network
+```
+
+`npm run deploy:vault` also needs `ESGI_TOKEN_ADDRESS` and `ETH_PUBLIC_KEY` (the admin address).
+
+Tezos vault, from `contracts/tezos`:
+
+```bash
+ligo compile contract src/LPVault.mligo
+ligo run test test/lp_vault.test.mligo
+```
+
+API, from `api`:
+
+```bash
+npm test
+```
+
+## Configuration
+
+`.env.example` lists the variables. Only these are read:
+
+| Variable | Read by |
+|---|---|
+| `PORT` | API, default 3000 (`API_PORT` is still accepted) |
+| `ESGI_TOKEN_ADDRESS`, `ETH_PUBLIC_KEY` | `ignition/modules/LPVault.ts` |
+
+The example RPC URLs point to mainnet. Nothing reads them or any private key today, so there is no reason to put a private key in this file.
+
+## Original brief
+
+The project was planned as: a user deposits on one chain, an off-chain relayer sees the event and releases tokens on the other, and stakers earn rewards. The relayer and the rewards were not built.
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE). `FA2.mligo` carries the notice "copyright Wulfman Corporation 2021".
