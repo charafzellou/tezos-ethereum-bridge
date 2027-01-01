@@ -1,0 +1,22 @@
+name: Tezos vault
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ligo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LIGO: docker run --rm -v ${{ github.workspace }}/contracts/tezos:/work -w /work ligolang/ligo:1.10.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: $LIGO compile contract src/LPVault.mligo
+      - name: Test
+        run: $LIGO run test test/lp_vault.test.mligo

@@ -26,5 +26,19 @@ let fa2_insufficient_shares : string = "FA2_INSUFFICIENT_SHARES"
 
 let lp_insufficient_liquidity : string = "INSUFFICIENT_LIQUIDITY"
 
+let lp_not_admin : string = "NOT_ADMIN"
+
+let lp_zero_amount : string = "AMOUNT_MUST_BE_POSITIVE"
+
+let lp_no_tez : string = "NO_TEZ_EXPECTED"
+
+let lp_already_staked : string = "ALREADY_STAKED"
+
+let lp_insufficient_stake : string = "INSUFFICIENT_STAKE"
+
+let lp_stake_locked : string = "STAKE_LOCKED"
+
+let lp_invalid_token : string = "INVALID_TOKEN"
+
 let only_sender_manage_operators : string =
   "The sender can only manage operators for his own token"
