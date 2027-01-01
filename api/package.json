@@ -9,7 +9,8 @@
     "scripts": {
         "dev": "ts-node src/server.ts",
         "build": "tsc",
-        "start": "node dist/server.js"
+        "start": "node dist/server.js",
+        "test": "tsc && node --test test/*.test.js"
     },
     "dependencies": {
         "@taquito/taquito": "^21.0.2",
