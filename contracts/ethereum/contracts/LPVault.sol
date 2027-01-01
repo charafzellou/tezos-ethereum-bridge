@@ -88,7 +88,9 @@ contract LPVault {
             stakes[msg.sender].amount == 0,
             "User already has an active stake"
         );
-        // Transfer the tokens from the user to the contract
+        // Move the shares out of the pool so they cannot also be removed
+        lpShares[msg.sender] -= amount;
+        totalLiquidity -= amount;
         stakes[msg.sender] = Stake(amount, block.timestamp, duration);
         // Update the total staked amount
         totalStaked += amount;
