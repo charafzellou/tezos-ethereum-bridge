@@ -54,8 +54,8 @@ contract LPVault {
             lpShares[msg.sender] >= shares,
             "Insufficient shares to remove"
         );
-        // Calculate the amount to be removed based on the shares
-        uint256 amount = (shares * totalLiquidity) / lpShares[msg.sender];
+        // Shares are minted one for one with deposits, so each is worth one token
+        uint256 amount = shares;
         // Update the user's liquidity shares
         lpShares[msg.sender] -= shares;
         // Update the total liquidity
