@@ -70,7 +70,7 @@ npm test
 
 ## Configuration
 
-`.env.example` lists the variables. Only these are read:
+`.env.example` lists the variables. Export the `ignition` ones in your shell, and put `PORT` in `api/.env` or export it. Only these are read:
 
 | Variable | Read by |
 |---|---|
